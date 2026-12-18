@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emad Mahmoud — AI Engineer and Data Scientist</title>
+<meta name="claude:search" content="A personal portfolio for an AI engineer and data scientist. Projects appear as points on an interactive map grouped into clusters for data analysis, machine learning, computer vision and language models; clicking a point opens project details and a GitHub link. Also includes a training timeline, skills, certificates and contact links. Light grid-paper look.">
+<meta name="description" content="Emad Mahmoud builds machine learning, deep learning and data analysis projects, from raw data to working apps. Explore his projects as a map.">
+<meta property="og:title" content="Emad Mahmoud — AI Engineer and Data Scientist">
+<meta property="og:description" content="Explore my projects as a map: machine learning, computer vision, NLP, LLMs and Power BI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F4F1; --ink:#18212B; --ink-2:#4A5560; --grid:#D6DDE0; --line:#C3CCD1;
+  --bi:#B7791F; --ml:#0E7C70; --cv:#2B58D0; --nlp:#7046C9;
+  --display:"Outfit", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--cv);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.mark{font-family:var(--display);font-weight:800;font-size:1.15rem;text-decoration:none;letter-spacing:-.01em}
+.top nav{display:flex;gap:22px;font-size:.95rem}
+.top nav a{text-decoration:none;color:var(--ink-2)}
+.top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:44px;padding:26px 0 70px;align-items:start}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,5.2vw,4.1rem);line-height:.98;letter-spacing:-.035em;margin:0 0 18px}
+.role{font-family:var(--display);font-weight:600;font-size:1.2rem;margin:0 0 18px;color:var(--ink-2)}
+.intro p{margin:0 0 14px;max-width:34ch}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 28px}
+.btn{display:inline-block;padding:11px 18px;border-radius:999px;font-weight:700;font-size:.97rem;text-decoration:none;border:2px solid var(--ink)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:#2A3542}
+.btn.ghost:hover{background:#E4E9E8}
+.legend{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.legend button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:.95rem;padding:4px 6px;margin-left:-6px;border-radius:6px}
+.legend button:hover{background:#E4E9E8}
+.legend button:focus-visible{outline:3px solid var(--cv)}
+.legend .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.legend button[aria-pressed="false"]{opacity:.38}
+.legend small{color:var(--ink-2)}
+.hint{font-size:.9rem;color:var(--ink-2);margin:14px 0 0}
+
+/* map */
+.mapbox{position:relative}
+.map{width:100%;height:auto;display:block;background:
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/40px 40px,
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/40px 40px;
+  border:1.5px solid var(--line);border-radius:14px}
+.axis{font-family:var(--body);font-size:13px;fill:var(--ink-2)}
+.cluster-label{font-family:var(--display);font-weight:600;font-size:15px}
+.hull{fill-opacity:.09;stroke-width:1.5;stroke-opacity:.55}
+.pt{cursor:pointer}
+.pt circle.core{stroke:var(--paper);stroke-width:2.5}
+.pt circle.ring{fill:none;stroke-width:2;opacity:0}
+.pt:hover circle.ring,.pt:focus circle.ring,.pt.active circle.ring{opacity:1}
+.pt:focus{outline:none}
+.pt text{font-size:12.5px;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.pt.dim{opacity:.15}
+.hidden{display:none}
+
+/* detail panel */
+.detail{margin-top:16px;border-left:5px solid var(--ink);padding:6px 0 6px 20px;min-height:150px}
+.detail h2{font-family:var(--display);font-weight:800;font-size:1.65rem;letter-spacing:-.02em;margin:2px 0 6px}
+.detail .kind{font-size:.95rem;font-weight:700;margin:0}
+.detail p{margin:8px 0;max-width:68ch}
+.detail .metric{font-family:var(--display);font-weight:600;font-size:1.1rem}
+.detail .tools{color:var(--ink-2);font-size:.95rem}
+.detail a{font-weight:700;text-underline-offset:4px}
+.detail.empty p{color:var(--ink-2)}
+
+/* sections */
+section{padding:64px 0;border-top:1.5px solid var(--line)}
+h2.sec{font-family:var(--display);font-weight:800;font-size:clamp(1.9rem,3.4vw,2.6rem);letter-spacing:-.03em;line-height:1.05;margin:0 0 10px}
+.lede{color:var(--ink-2);margin:0 0 34px;max-width:60ch}
+
+/* timeline */
+.timeline{list-style:none;margin:0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:150px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.timeline li{display:grid;grid-template-columns:150px 1fr;gap:34px;padding:0 0 30px;position:relative}
+.timeline li::after{content:"";position:absolute;left:144px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
+.timeline li.top-rank::after{background:var(--bi);border-color:var(--bi)}
+.when{font-size:.95rem;color:var(--ink-2);padding-top:2px}
+.timeline h3{font-family:var(--display);font-weight:700;font-size:1.25rem;margin:0 0 2px;letter-spacing:-.01em}
+.timeline .org{margin:0 0 6px;font-weight:700;color:var(--ink-2)}
+.timeline p{margin:0;max-width:62ch}
+.badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:var(--bi);color:#fff;font-weight:700;font-size:.88rem}
+
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 40px}
+.skills h3{font-family:var(--display);font-weight:700;font-size:1.15rem;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.skills h3 span{width:12px;height:12px;border-radius:50%}
+.skills p{margin:0;color:var(--ink-2)}
+
+/* certs + edu */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.plain{list-style:none;margin:0;padding:0}
+.plain li{padding:12px 0;border-bottom:1px solid var(--line)}
+.plain li b{display:block}
+.plain li span{color:var(--ink-2);font-size:.95rem}
+
+/* contact */
+.contact h2.sec{font-size:clamp(2.2rem,5vw,3.6rem)}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+footer{padding:28px 0 40px;color:var(--ink-2);font-size:.9rem}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:28px}
+  .intro p{max-width:60ch}
+  .skills{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .wrap{padding:0 18px}
+  .top nav{display:none}
+  .skills{grid-template-columns:1fr}
+  .timeline::before{left:7px}
+  .timeline li{grid-template-columns:1fr;gap:4px;padding-left:32px}
+  .timeline li::after{left:1px}
+  .pt text{display:none}
+  .pt circle.core{r:17px}
+  .pt circle.ring{r:24px}
+  .cluster-label{font-size:24px}
+  .axis{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="#top">Emad Mahmoud</a>
+    <nav aria-label="Sections">
+      <a href="#map">Projects</a><a href="#journey">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero" id="map">
+      <div class="intro">
+        <h1>Emad Mahmoud</h1>
+        <p class="role">AI Engineer and Data Scientist</p>
+        <p>I take a problem from raw data to a working app: machine learning, deep learning, NLP, computer vision, LLMs and RAG, and Power BI dashboards that make the numbers easy to act on.</p>
+        <p>This map is my work. Every point is a project, grouped with its neighbours by the kind of data it works on.</p>
+        <div class="actions">
+          <a class="btn primary" href="Emad_Mahmoud_CV.pdf" download>Download CV</a>
+          <a class="btn ghost" href="#contact">Get in touch</a>
+        </div>
+        <ul class="legend" aria-label="Show or hide project groups">
+          <li><button data-c="bi" aria-pressed="true"><span class="dot" style="background:var(--bi)"></span>Data analysis and BI <small id="n-bi"></small></button></li>
+          <li><button data-c="ml" aria-pressed="true"><span class="dot" style="background:var(--ml)"></span>Machine learning on tables <small id="n-ml"></small></button></li>
+          <li><button data-c="cv" aria-pressed="true"><span class="dot" style="background:var(--cv)"></span>Computer vision <small id="n-cv"></small></button></li>
+          <li><button data-c="nlp" aria-pressed="true"><span class="dot" style="background:var(--nlp)"></span>Language, LLMs and RAG <small id="n-nlp"></small></button></li>
+        </ul>
+        <p class="hint">Click a point, or use Tab and Enter, to open a project.</p>
+      </div>
+
+      <div class="mapbox">
+        <svg class="map" id="svg" viewBox="0 0 800 560" role="group" aria-label="Map of projects. From left to right: tables and spreadsheets to images and text."></svg>
+        <div class="detail empty" id="detail" aria-live="polite">
+          <p>Pick a point on the map to see what the project does, how well it worked and where the code is.</p>
+        </div>
+      </div>
+    </div>
+
+    <section id="journey">
+      <h2 class="sec">How I got here</h2>
+      <p class="lede">Five training programs in under two years, each one ending in projects I built and shipped.</p>
+      <ol class="timeline">
+        <li class="top-rank">
+          <div class="when">Jan – Sep 2026</div>
+          <div>
+            <h3>AI Diploma, 170 hours</h3>
+            <p class="org">Instant Software Solutions</p>
+            <p>28 hands-on projects across EDA, SQL, Power BI, machine learning, deep learning, NLP, Transformers and computer vision, most of them shipped as Streamlit apps. Capstone: CareScreen AI and the Hospital Case-Mix dashboard.</p>
+            <span class="badge">Ranked 2nd in the diploma</span>
+          </div>
+        </li>
+        <li>
+          <div class="when">Jul 2026</div>
+          <div>
+            <h3>AI Agent Developer</h3>
+            <p class="org">Orange Digital Center</p>
+            <p>Intensive 30-hour course on designing and building AI agents. Final grade 98%.</p>
+          </div>
+        </li>
+        <li>
+          <div class="when">Oct – Dec 2025</div>
+          <div>
+            <h3>Data Analysis Intern</h3>
+            <p class="org">ITIDA</p>
+            <p>Cleaned, organised and visualised data with Python and SQL on real projects. On the freelancing track I found real clients, won the work and delivered it.</p>
+          </div>
+        </li>
+        <li>
+          <div class="when">Jun – Dec 2025</div>
+          <div>
+            <h3>AI and Data Science Trainee</h3>
+            <p class="org">Digital Egypt Pioneers Initiative (DEPI)</p>
+            <p>The full machine learning lifecycle: data science methods, ML, data engineering, visualisation and MLOps with MLflow and Hugging Face, with projects reviewed by mentors.</p>
+          </div>
+        </li>
+        <li>
+          <div class="when">Apr – Jun 2025</div>
+          <div>
+            <h3>AI for Business Trainee</h3>
+            <p class="org">NTI Creativa Innovation Hubs</p>
+            <p>Built machine learning and deep learning projects and applied AI to real business use cases.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="skills">
+      <h2 class="sec">What I work with</h2>
+      <p class="lede">Grouped the same way as the map.</p>
+      <div class="skills">
+        <div><h3><span style="background:var(--bi)"></span>Data analysis and BI</h3><p>Power BI, DAX, Power Query, star-schema modelling, row-level security, SQL, Pandas, Matplotlib, Seaborn, Plotly, web scraping</p></div>
+        <div><h3><span style="background:var(--ml)"></span>Machine learning</h3><p>scikit-learn, XGBoost, regression, classification, clustering, PCA, SMOTE, model evaluation, SHAP</p></div>
+        <div><h3><span style="background:var(--cv)"></span>Computer vision</h3><p>PyTorch, TensorFlow and Keras, CNNs, EfficientNet, YOLOv8, OpenCV, Grad-CAM</p></div>
+        <div><h3><span style="background:var(--nlp)"></span>Language, LLMs and RAG</h3><p>LSTM and GRU, Transformers and BERT, Hugging Face, LangChain, LangGraph, embeddings, FAISS, Gemini API, AI agents</p></div>
+        <div><h3><span style="background:var(--ink)"></span>Shipping</h3><p>Streamlit, FastAPI, MLflow, Git and GitHub, Jupyter, Kaggle</p></div>
+        <div><h3><span style="background:var(--ink-2)"></span>Languages</h3><p>Python, SQL, C++, Java. Arabic (native) and English (professional)</p></div>
+      </div>
+    </section>
+
+    <section id="education">
+      <div class="two">
+        <div>
+          <h2 class="sec">Education</h2>
+          <ul class="plain">
+            <li><b>B.Sc. Computer Science, Artificial Intelligence</b><span>MTI University, Faculty of Computers and AI. 2023 to 2027 (final year). Grade: Excellent</span></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="sec">Certificates</h2>
+          <ul class="plain">
+            <li><b>AI Diploma (170 hours)</b><span>Instant Software Solutions, ranked 2nd</span></li>
+            <li><b>AI Agent Developer</b><span>Orange Digital Center, 98%</span></li>
+            <li><b>AI and Machine Learning</b><span>Sprints, 2025</span></li>
+            <li><b>Data Science and Analytics</b><span>HP LIFE, 2024</span></li>
+            <li><b>SQL, Python, Intermediate Python, Web Scraping</b><span>DataCamp, 2025</span></li>
+            <li><b>Business English Certificate</b><span>Berlitz</span></li>
+            <li><b>Egyptian Collegiate Programming Contest</b><span>ECPC, 2024</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact">
+      <h2 class="sec">Let's build something with your data.</h2>
+      <p class="lede">I'm open to AI, data science and data analysis roles, freelance projects and mentoring.</p>
+      <div class="links">
+        <a class="btn primary" href="mailto:mamdt362@gmail.com">Email me</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/emad-mahmoud-09ab0a28a" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn ghost" href="https://github.com/Emad-Mahmoud21" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn ghost" href="tel:+201028079675">+20 102 807 9675</a>
+      </div>
+    </section>
+  </main>
+  <footer>Emad Mahmoud, Giza, Egypt. Built by hand, no template.</footer>
+</div>
+
+<script>
+const GH="https://github.com/Emad-Mahmoud21/";
+const C={bi:"var(--bi)",ml:"var(--ml)",cv:"var(--cv)",nlp:"var(--nlp)"};
+const HEX={bi:"#B7791F",ml:"#0E7C70",cv:"#2B58D0",nlp:"#7046C9"};
+const NAMES={bi:"Data analysis and BI",ml:"Machine learning on tables",cv:"Computer vision",nlp:"Language, LLMs and RAG"};
+// x: 0 = structured tables, 1 = images and text. y: 0 = describing data, 1 = predicting and generating
+const P=[
+ {id:"sales",c:"bi",x:.08,y:.12,t:"Sales Dashboard",big:false,kind:"Power BI dashboard",
+  d:"Turned 50,000 sales transactions across 8 countries into a clear story of which channel, category, market and customer segment actually drive profit.",
+  m:"Margins range from about 12% to over 20% by market; returns surfaced for the first time.",tools:"Power BI, DAX, Power Query, star schema with 7 dimensions",repo:"Sales-Dashboard-PowerBI"},
+ {id:"casemix",c:"bi",x:.17,y:.24,t:"Hospital Case-Mix and Revenue",big:true,kind:"Capstone, data analysis",
+  d:"Built from a business requirements document: 500 patient cases cleaned without deleting a row, a star-schema model and a two-page dashboard management can act on.",
+  m:"28% of cases bring 93% of revenue, and one insurer pays 41% of the bill.",tools:"Power BI, 69 DAX measures, Power Query, row-level security",repo:"Hospital-CaseMix-Revenue-PowerBI"},
+ {id:"seg",c:"ml",x:.2,y:.46,t:"Customer Segmentation",kind:"Unsupervised learning",
+  d:"Groups customers by how recently, how often and how much they buy, with an app to explore what each segment looks like.",
+  m:"RFM features with K-Means clustering.",tools:"Pandas, scikit-learn, Streamlit",repo:"Customer-Segmentation-Using-K-Means"},
+ {id:"air",c:"ml",x:.31,y:.6,t:"Air Quality Prediction",kind:"End-to-end machine learning",
+  d:"One pipeline, three answers: the air quality index value, the risk level, and the pollution pattern it belongs to.",
+  m:"Regression, classification and clustering in one system.",tools:"scikit-learn, XGBoost, FastAPI, Streamlit",repo:"Air-Quality-Prediction-Risk-Classification-System"},
+ {id:"forest",c:"ml",x:.15,y:.68,t:"Forest Cover Type",kind:"Multi-class classification",
+  d:"Predicts which of 7 forest types covers a patch of land from cartographic data, comparing a neural network, XGBoost and Random Forest.",
+  m:"Random Forest reached 90% accuracy on 116,000 test rows.",tools:"scikit-learn, XGBoost, Keras, SMOTE",repo:"Forest-Cover-Type-Classification"},
+ {id:"malware",c:"ml",x:.27,y:.79,t:"Android Malware Detection",kind:"Classification with PCA",
+  d:"Flags malicious Android apps from 241 permission and API features, and tests whether PCA can shrink the feature space without losing accuracy.",
+  m:"Over 99.9% accuracy with and without PCA.",tools:"scikit-learn, PCA, SMOTE, Streamlit",repo:"Android-Malware-Detection-PCA"},
+ {id:"click",c:"ml",x:.33,y:.7,t:"Click-on-Ad Classification",kind:"Classification",
+  d:"Predicts whether a user will click on an online ad.",
+  m:"",tools:"Pandas, scikit-learn",repo:"Click_On_Add_Classification"},
+ {id:"care",c:"cv",x:.56,y:.86,t:"CareScreen AI",big:true,kind:"Capstone, AI",
+  d:"A hospital decision-support app with two models behind one secure login: does this patient need a doctor now, and which mammogram should be read first. Every flag is explained, with SHAP for vital signs and Grad-CAM heat-maps for images.",
+  m:"Vital-signs model F1 0.997. Mammogram triage ROC-AUC 0.83 with cancer in about 2% of exams, tuned on recall instead of accuracy.",tools:"PyTorch, EfficientNet-B0, XGBoost, SHAP, Grad-CAM, Streamlit",repo:"CareScreen-AI"},
+ {id:"road",c:"cv",x:.87,y:.74,t:"Road Sign Detection",kind:"Object detection",
+  d:"Finds stop signs, speed limits, traffic lights and crosswalks in a photo, behind an upload-and-detect web app.",
+  m:"mAP50 of 0.965 with a fine-tuned YOLOv8n.",tools:"YOLOv8, OpenCV, Streamlit",repo:"Road-Sign-Detection-YOLOv8"},
+ {id:"dogs",c:"cv",x:.73,y:.66,t:"Dogs vs Cats",kind:"Image classification",
+  d:"A convolutional neural network that tells dogs from cats in photos.",
+  m:"",tools:"TensorFlow, Keras, CNN",repo:"dogs-vs-cats-classification"},
+ {id:"emotion",c:"nlp",x:.63,y:.3,t:"Emotion Analyzer",kind:"Text classification",
+  d:"Reads the emotion behind a sentence across 13 classes, from happiness and love to worry and anger.",
+  m:"99.8% test accuracy on 168,000 texts.",tools:"Bidirectional LSTM, TensorFlow, Streamlit",repo:"Emotion-Sentiment-Analysis-BiLSTM"},
+ {id:"next",c:"nlp",x:.8,y:.44,t:"Next Word Predictor",kind:"Language model",
+  d:"A language model trained on Sherlock Holmes that suggests the next words of a sentence, with a slider from safe to creative.",
+  m:"",tools:"GRU, Keras, NLTK, Streamlit",repo:"Next-Word-Predictor"},
+ {id:"bert",c:"nlp",x:.9,y:.2,t:"BERT Question Answering",kind:"Transformers",
+  d:"Answers questions from any paragraph by finding the exact span of text that holds the answer.",
+  m:"BERT fine-tuned on SQuAD, choosing the answer's start and end together.",tools:"Hugging Face Transformers, PyTorch, Streamlit",repo:"BERT-Question-Answering-Chatbot"},
+ {id:"rag",c:"nlp",x:.93,y:.36,t:"Datasheet RAG Assistant",kind:"LLM with retrieval",
+  d:"Answers engineering questions from voltage-regulator datasheets: it finds the most relevant passages first, then has an LLM write a grounded answer.",
+  m:"Embeddings and a FAISS vector index feeding Gemini.",tools:"Sentence embeddings, FAISS, Gemini, Streamlit",repo:null},
+ {id:"netflix",c:"bi",x:.29,y:.08,t:"Netflix Data Analysis",kind:"Exploratory data analysis",
+  d:"Exploratory analysis of the Netflix catalogue: cleaning the data and visualising what it contains.",
+  m:"",tools:"Pandas, Matplotlib, Seaborn",repo:"netflix_data_analysis"}
+];
+// layout
+const W=800,H=560,pad={l:56,r:30,t:30,b:54};
+const X=v=>pad.l+v*(W-pad.l-pad.r), Y=v=>H-pad.b-v*(H-pad.t-pad.b);
+const svg=document.getElementById("svg"), NS="http://www.w3.org/2000/svg";
+const el=(n,a={},p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+// axes
+el("line",{x1:pad.l,y1:H-pad.b,x2:W-pad.r,y2:H-pad.b,stroke:"#18212B","stroke-width":1.5});
+let t=el("text",{x:pad.l,y:H-pad.b+30,class:"axis"});t.textContent="Tables and spreadsheets";
+t=el("text",{x:W-pad.r,y:H-pad.b+30,class:"axis","text-anchor":"end"});t.textContent="Images and text";
+const hullG=el("g"), labelG=el("g"), ptG=el("g");
+// counts
+for(const k in NAMES){document.getElementById("n-"+k).textContent=P.filter(p=>p.c===k).length}
+// hull helpers
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(pts.length<3)return pts;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function blob(pts,r){ // padded hull drawn as rounded path
+  const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length, cy=pts.reduce((s,p)=>s+p[1],0)/pts.length;
+  const ring=[];for(const p of pts){for(let a=0;a<16;a++){const th=a/16*Math.PI*2;ring.push([p[0]+r*Math.cos(th),p[1]+r*Math.sin(th)])}}
+  const h=hull(ring);return {d:"M"+h.map(p=>p.map(v=>v.toFixed(1)).join(",")).join("L")+"Z",cx,cy,top:Math.min(...h.map(p=>p[1]))}
+}
+const labelPos={bi:[0,-10],ml:[0,-10],cv:[0,-10],nlp:[0,-10]};
+const hulls={},labels={};
+for(const k in NAMES){hulls[k]=el("path",{class:"hull",fill:HEX[k],stroke:HEX[k]},hullG);labels[k]=el("text",{class:"cluster-label",fill:HEX[k],"text-anchor":"middle"},labelG);labels[k].textContent=NAMES[k]}
+// points start scattered, then settle (like an embedding converging)
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+P.forEach(p=>{p.tx=X(p.x);p.ty=Y(p.y);p.cx=reduce?p.tx:pad.l+rnd()*(W-pad.l-pad.r);p.cy=reduce?p.ty:pad.t+rnd()*(H-pad.t-pad.b);
+  const g=el("g",{class:"pt",tabindex:0,role:"button","aria-label":`${p.t}, ${NAMES[p.c]}. Open project`},ptG);
+  const r=p.big?13:9;
+  el("circle",{class:"ring",r:r+6,stroke:HEX[p.c]},g);
+  el("circle",{class:"core",r,fill:HEX[p.c]},g);
+  const lb=el("text",{x:r+7,y:4},g);lb.textContent=p.t;
+  if(p.tx>W*0.72){lb.setAttribute("text-anchor","end");lb.setAttribute("x",-(r+7))}
+  p.g=g;
+  g.addEventListener("click",()=>open(p));
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open(p)}});
+});
+function place(){P.forEach(p=>p.g.setAttribute("transform",`translate(${p.cx.toFixed(1)},${p.cy.toFixed(1)})`));
+  for(const k in NAMES){const pts=P.filter(p=>p.c===k&&!p.off).map(p=>[p.cx,p.cy]);
+    if(!pts.length){hulls[k].setAttribute("d","");labels[k].textContent="";continue}
+    labels[k].textContent=NAMES[k];
+    const b=blob(pts,30);hulls[k].setAttribute("d",b.d);labels[k].setAttribute("x",Math.min(Math.max(b.cx,110),W-110));labels[k].setAttribute("y",b.top-8)}}
+// settle animation
+const t0=performance.now(),dur=1700,start=P.map(p=>[p.cx,p.cy]);
+function step(now){const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
+  P.forEach((p,i)=>{p.cx=start[i][0]+(p.tx-start[i][0])*e;p.cy=start[i][1]+(p.ty-start[i][1])*e});
+  hullG.style.opacity=labelG.style.opacity=Math.max(0,(k-.55)/.45);place();if(k<1)requestAnimationFrame(step)}
+if(reduce){place()}else{hullG.style.opacity=labelG.style.opacity=0;requestAnimationFrame(step)}
+
+// detail panel
+const detail=document.getElementById("detail");
+function open(p){P.forEach(q=>q.g.classList.toggle("active",q===p));
+  detail.className="detail";detail.style.borderColor=HEX[p.c];
+  detail.innerHTML=`<p class="kind" style="color:${HEX[p.c]}">${p.kind}</p><h2>${p.t}</h2><p>${p.d}</p>${p.m?`<p class="metric">${p.m}</p>`:""}<p class="tools">Built with ${p.tools}</p>${p.repo?`<p><a href="${GH+p.repo}" target="_blank" rel="noopener">See the code on GitHub</a></p>`:`<p class="tools">Course project, code available on request.</p>`}`;
+  if(window.innerWidth<900)detail.scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"})}
+open(P.find(p=>p.id==="care"));
+
+// legend toggles
+document.querySelectorAll(".legend button").forEach(b=>b.addEventListener("click",()=>{
+  const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);
+  P.filter(p=>p.c===b.dataset.c).forEach(p=>{p.off=!on;p.g.classList.toggle("hidden",!on)});
+  hulls[b.dataset.c].classList.toggle("hidden",!on);labels[b.dataset.c].classList.toggle("hidden",!on);place()}));
+</script>
+</body>
+</html>
