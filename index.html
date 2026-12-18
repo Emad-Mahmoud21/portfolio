@@ -32,12 +32,12 @@ section{padding:120px 0;position:relative}
 <body>
 
 <style>
-#prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--ml),var(--cv),var(--nlp),var(--bi))}
+#prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--ml),var(--cv))}
 nav.top{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s}
 nav.top.solid{background:rgba(9,13,26,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 nav.top .wrap{display:flex;justify-content:space-between;align-items:center;height:68px}
 .logo{font:800 1.15rem var(--d);text-decoration:none;display:flex;align-items:center;gap:10px}
-.logo i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:.8rem;background:conic-gradient(from 90deg,var(--ml),var(--cv),var(--nlp),var(--bi),var(--ml));color:#090D1A}
+.logo i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:.8rem;background:linear-gradient(135deg,var(--ml),var(--cv));color:#06111A}
 nav.top ul{display:flex;gap:6px;list-style:none;margin:0;padding:0}
 nav.top ul a{display:block;padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:500;font-size:.95rem;transition:color .2s,background .2s}
 nav.top ul a:hover,nav.top ul a.on{color:var(--ink);background:rgba(255,255,255,.07)}
@@ -284,7 +284,7 @@ body.open #drawer{transform:none;visibility:visible}
 <style>
 #contact{text-align:center;padding:140px 0 110px;overflow:hidden}
 #contact h2{font-size:clamp(2.6rem,8vw,6rem);max-width:14ch;margin:0 auto 20px}
-#contact h2 span{background:linear-gradient(90deg,var(--ml),var(--cv),var(--nlp),var(--bi),var(--ml));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+#contact h2 span{background:linear-gradient(90deg,var(--ml),var(--cv),var(--ml));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
 @keyframes sheen{to{background-position:200% center}}
 #contact .sub{margin:0 auto 40px}
 #contact .btns{justify-content:center}
@@ -303,7 +303,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
   <span class="copied" id="copied" aria-live="polite"></span>
 </div></section>
-<footer><div class="wrap"><span>© 2026 Emad Mahmoud, Giza, Egypt</span><span>Designed and built from scratch.</span></div></footer>
+<footer><div class="wrap"><span>© 2026 Emad Mahmoud</span><span>All rights reserved.</span></div></footer>
 
 <script>
 {
